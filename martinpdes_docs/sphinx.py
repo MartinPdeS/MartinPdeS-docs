@@ -171,7 +171,7 @@ def configure(
         "navbar_align": "content",
         "show_toc_level": 2,
         "navbar_end": ["version-switcher", "theme-switcher", "navbar-icon-links"],
-        "show_prev_next": True,
+        "show_prev_next": False,
         "show_version_warning_banner": True,
         "footer_start": ["copyright"],
         "footer_end": [],
