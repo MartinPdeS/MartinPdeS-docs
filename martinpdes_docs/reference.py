@@ -94,5 +94,5 @@ def setup(app):
     """Register the reference layout for serial and parallel HTML builders."""
     app.connect("config-inited", configure_templates)
     app.connect("doctree-resolved", style_reference)
-    app.connect("html-page-context", reference_sidebar)
+    app.connect("html-page-context", reference_sidebar, priority=800)
     return {"parallel_read_safe": True, "parallel_write_safe": True}
