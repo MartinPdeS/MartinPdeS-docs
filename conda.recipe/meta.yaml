@@ -26,7 +26,6 @@ requirements:
     - sphinx-design >=0.6
     - sphinx-gallery >=0.16
     - numpydoc >=1.8,<2
-    - pytest >=7
 
 about:
   home: https://github.com/MartinPdeS/MartinPdeS-docs
@@ -40,7 +39,7 @@ test:
   imports:
     - martinpdes_docs
   requires:
-    - pytest >=7
+    - martinpdes::martinpdes-maintenance-testing 0.2.4
   commands:
     - python -c "from martinpdes_docs import configure"
 
