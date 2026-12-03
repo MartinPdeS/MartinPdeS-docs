@@ -1,0 +1,14 @@
+<nav class="bd-docs-nav bd-links" aria-label="{{ _('API reference') }}">
+  <p class="bd-links__title">{{ _('API reference') }}</p>
+  <div class="bd-toc-item navbar-nav">
+    {{ generate_toctree_html("sidebar", show_nav_level=1, collapse=True,
+                             includehidden=True, titles_only=True) }}
+  </div>
+  {% if reference_links %}
+  <ul class="nav flex-column compact-api-links">
+    {% for target, label in reference_links %}
+    <li class="nav-item"><a class="nav-link" href="#{{ target | e }}">{{ label | e }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</nav>

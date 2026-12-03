@@ -14,7 +14,7 @@ dependencies = ["sphinx>=7", "pydata-sphinx-theme>=0.15", "sphinx-design>=0.6", 
 include = ["martinpdes_docs*"]
 
 [tool.setuptools.package-data]
-martinpdes_docs = ["static/*.css"]
+martinpdes_docs = ["static/*.css", "templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

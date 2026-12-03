@@ -226,6 +226,7 @@ def configure(
         options = _deep_merge(options, html_theme_options)
 
     default_extensions = [
+        "martinpdes_docs.reference",
         "sphinx.ext.autodoc",
         "sphinx.ext.autosummary",
         "sphinx.ext.mathjax",

@@ -89,3 +89,12 @@ globals().update(
 Use `include_gallery=False` for documentation sites without executable
 examples. The default theme, context, CSS, and extension set then remain
 centralized in this package.
+
+### Compact API reference
+
+The default configuration styles Python API definitions and reference pages with
+compact signatures, parameter tables, and a left navigation sidebar. On pages
+with multiple documented objects, the sidebar links directly to the classes
+and functions. Handwritten API guides use their section headings. Existing
+document URLs and object anchors continue to work. A project can supply its
+own sidebar through Sphinx's `html_sidebars` setting.
