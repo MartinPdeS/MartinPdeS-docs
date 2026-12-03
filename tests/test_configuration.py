@@ -10,6 +10,9 @@ from martinpdes_docs import configure
 def test_configuration_has_project_overrides():
     config = configure(project="Example", package="example", repository="MartinPdeS/Example")
 
+    assert config["html_theme_options"]["footer_start"] == []
+    assert config["html_theme_options"]["footer_center"] == ["copyright"]
+    assert config["html_theme_options"]["footer_end"] == []
     assert config["project"] == "Example"
     assert config["package"] == "example"
     assert config["html_logo"] == "_static/logo.svg"
