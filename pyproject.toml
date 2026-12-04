@@ -20,9 +20,9 @@ martinpdes_docs = ["static/*.css", "templates/*.html"]
 testpaths = ["tests"]
 
 [project.optional-dependencies]
-release = ["martinpdes-maintenance==0.2.4"]
-testing = ["martinpdes-maintenance[testing]==0.2.4"]
-dev = ["martinpdes-maintenance[quality]==0.2.4"]
+release = ["martinpdes-maintenance"]
+testing = ["martinpdes-maintenance[testing]"]
+dev = ["martinpdes-maintenance[quality]"]
 
 [tool.mps-maintenance]
 conda-recipe = "conda.recipe/meta.yaml"
