@@ -28,6 +28,11 @@ globals().update(
 Project-specific values can be assigned below this call to override any
 shared default.
 
+By default, the theme hides the Search shortcut hint and the page's edit and
+source links. Gallery pages omit the Sphinx-Gallery signature and hide the
+download note and the Python and ZIP download buttons. Examples still show
+their code, figures, and Jupyter notebook download.
+
 Set `version="auto"` to read `__version__` from the importable package's
 `_version.py` without importing its `__init__.py`. This sets both Sphinx's
 `version` and `release` fields and the version switcher, and takes precedence

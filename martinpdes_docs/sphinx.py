@@ -178,7 +178,7 @@ def configure(
         "footer_end": [],
         "pygments_light_style": "default",
         "pygments_dark_style": "github-dark",
-        "use_edit_page_button": bool(repository),
+        "use_edit_page_button": False,
     }
     if logo_alt_text is not None:
         options["logo"]["alt_text"] = logo_alt_text
@@ -253,6 +253,7 @@ def configure(
         "plot_gallery": True,
         "thumbnail_size": [600, 600],
         "download_all_examples": False,
+        "show_signature": False,
         "reset_modules_order": "after",
         "within_subsection_order": "FileNameSortKey",
         # Use the project's favicon for examples that do not create a figure.
@@ -307,6 +308,7 @@ def configure(
         "html_static_path": ["_static", str(Path(__file__).parent / "static")],
         "templates_path": ["_templates"],
         "html_css_files": css_files,
+        "html_show_sourcelink": False,
         "autodoc_typehints": "description",
         "autodoc_default_options": autodoc_options,
         "napoleon_google_docstring": False,

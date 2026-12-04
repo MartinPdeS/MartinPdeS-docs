@@ -16,6 +16,8 @@ def test_configuration_has_project_overrides():
     assert config["project"] == "Example"
     assert config["package"] == "example"
     assert config["html_logo"] == "_static/logo.svg"
+    assert config["html_theme_options"]["use_edit_page_button"] is False
+    assert config["html_show_sourcelink"] is False
     assert config["html_static_path"][0] == "_static"
     assert config["html_static_path"][1].endswith("martinpdes_docs/static")
     assert config["templates_path"] == ["_templates"]
@@ -32,6 +34,7 @@ def test_configuration_has_project_overrides():
     }
     assert config["sphinx_gallery_conf"]["image_scrapers"] == ("matplotlib",)
     assert config["sphinx_gallery_conf"]["thumbnail_size"] == [600, 600]
+    assert config["sphinx_gallery_conf"]["show_signature"] is False
     assert config["sphinx_gallery_conf"]["default_thumb_file"] is None
     assert config["sphinx_gallery_conf"]["reset_modules_order"] == "after"
     assert config["sphinx_gallery_conf"]["within_subsection_order"] == "FileNameSortKey"
@@ -71,7 +74,7 @@ def test_custom_extensions_and_theme_options_are_preserved():
         project="Example",
         package="example",
         extensions=["custom.extension"],
-        html_theme_options={"announcement": "Hello", "show_prev_next": True},
+        html_theme_options={"announcement": "Hello", "show_prev_next": True, "use_edit_page_button": True},
     )
 
     assert config["extensions"] == ["custom.extension"]
@@ -81,6 +84,7 @@ def test_custom_extensions_and_theme_options_are_preserved():
     assert defaults["html_theme_options"]["show_prev_next"] is False
     assert config["html_theme_options"]["show_prev_next"] is True
     assert config["html_theme_options"]["announcement"] == "Hello"
+    assert config["html_theme_options"]["use_edit_page_button"] is True
 
     additions = configure(
         project="Example",
@@ -123,10 +127,11 @@ def test_gallery_options_override_shared_defaults():
     config = configure(
         project="Example",
         package="example",
-        gallery_options={"image_scrapers": ("matplotlib", "pyvista")},
+        gallery_options={"image_scrapers": ("matplotlib", "pyvista"), "show_signature": True},
     )
 
     assert config["sphinx_gallery_conf"]["image_scrapers"] == ("matplotlib", "pyvista")
+    assert config["sphinx_gallery_conf"]["show_signature"] is True
 
 
 def test_gallery_thumbnail_paths_are_resolved_from_docs_source(tmp_path, monkeypatch):
