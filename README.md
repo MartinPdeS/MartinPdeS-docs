@@ -95,6 +95,14 @@ Use `include_gallery=False` for documentation sites without executable
 examples. The default theme, context, CSS, and extension set then remain
 centralized in this package.
 
+### Left navigation
+
+The left sidebar uses a tinted surface and highlights the active page and its
+ancestors. It links back to the current section and shows the documentation
+outline when the section has no child pages. On smaller screens the sidebar
+opens from the navigation menu. Projects can replace it with Sphinx's
+`html_sidebars` setting.
+
 ### Compact API reference
 
 The default configuration styles Python API definitions and reference pages with

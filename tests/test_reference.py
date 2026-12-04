@@ -1,18 +1,22 @@
-"""Check the rendered API sidebar, parameter table, and original object anchors."""
+"""Check rendered section navigation, parameter tables, and original object anchors."""
 from bs4 import BeautifulSoup
 from sphinx.application import Sphinx
 
 
 def test_compact_reference_html(tmp_path):
-    """Render a multi-object reference and a narrative page in the same site."""
+    """Render API, narrative, and flat pages together with a custom sidebar."""
     source = tmp_path / "source"
     source.mkdir()
     (source / "conf.py").write_text(
         "from martinpdes_docs import configure\n"
         "globals().update(configure(project='Demo', package='demo', version='1', include_gallery=False))\n"
         "html_logo = html_favicon = None\n"
+        "html_sidebars = {'custom': []}\n"
     )
-    (source / "index.rst").write_text("Guide\n=====\n\n.. toctree::\n\n   api\n")
+    (source / "index.rst").write_text("Docs\n====\n\n.. toctree::\n\n   guide\n   api\n   custom\n")
+    (source / "guide.rst").write_text("Guide\n=====\n\n.. toctree::\n\n   walkthrough\n")
+    (source / "walkthrough.rst").write_text("Walkthrough\n===========\n")
+    (source / "custom.rst").write_text("Custom\n======\n")
     (source / "api.rst").write_text(
         "Reference\n=========\n\n.. py:class:: Beam(width, power)\n\n"
         "   :param width: Beam width.\n   :type width: float\n"
@@ -27,5 +31,15 @@ def test_compact_reference_html(tmp_path):
     for target in ("Beam", "measure"):
         assert api.select_one(f'.compact-api-links a[href="#{target}"]')
         assert api.find(id=target)
-    guide = BeautifulSoup((output / "index.html").read_bytes(), "html.parser")
+    assert api.select_one('.bd-docs-nav[aria-label="API reference"] .bd-links__title a')
+
+    homepage = BeautifulSoup((output / "index.html").read_bytes(), "html.parser")
+    assert homepage.select_one('.bd-docs-nav .bd-sidenav a[href="guide.html"]')
+
+    guide = BeautifulSoup((output / "walkthrough.html").read_bytes(), "html.parser")
+    assert guide.select_one('.bd-docs-nav .bd-links__title a[href="guide.html"]').get_text(strip=True) == "Guide"
+    assert guide.select_one('.bd-docs-nav .bd-sidenav li.current.active a[href="#"]')
     assert not guide.select(".reference-page, .compact-api-links")
+
+    custom = BeautifulSoup((output / "custom.html").read_bytes(), "html.parser")
+    assert not custom.select(".bd-sidebar-primary .bd-docs-nav")

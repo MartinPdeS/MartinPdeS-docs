@@ -1,4 +1,4 @@
-"""Render compact Python API references in the PyData Sphinx theme."""
+"""Render section navigation and compact API references in the PyData Sphinx theme."""
 from pathlib import Path
 from docutils import nodes
 from sphinx import addnodes
@@ -69,12 +69,20 @@ def style_reference(app, doctree, docname):
         compact_parameters(field=field)
 
 
-def reference_sidebar(app, pagename, templatename, context, doctree):
-    """Link to the current page's API objects or its authored reference sections."""
-    if doctree is None or not is_reference_page(document=doctree, docname=pagename):
-        return
+def documentation_sidebar(app, pagename, templatename, context, doctree):
+    """Use shared section navigation and add object links on API pages."""
     sidebars = context.get("sidebars") or []
-    if "sidebar-nav-bs.html" not in sidebars:
+    if doctree is None or "sidebar-nav-bs.html" not in sidebars:
+        return
+    reference_page = is_reference_page(document=doctree, docname=pagename)
+    if not reference_page and not app.env.toctree_includes.get(app.config.root_doc):
+        return
+    context["sidebars"] = [
+        "documentation-sidebar.html" if sidebar == "sidebar-nav-bs.html" else sidebar
+        for sidebar in sidebars
+    ]
+    context["reference_sidebar"] = reference_page
+    if not reference_page:
         return
     links = []
     for signature in doctree.findall(addnodes.desc_signature):
@@ -87,12 +95,11 @@ def reference_sidebar(app, pagename, templatename, context, doctree):
         links = [(section["ids"][0], section[0].astext()) for section in doctree.findall(nodes.section)
                  if isinstance(section.parent, nodes.section) and section.get("ids") and isinstance(section[0], nodes.title)]
     context["reference_links"] = list(dict.fromkeys(links))
-    context["sidebars"] = ["compact-api-sidebar.html" if sidebar == "sidebar-nav-bs.html" else sidebar for sidebar in sidebars]
 
 
 def setup(app):
     """Register the reference layout for serial and parallel HTML builders."""
     app.connect("config-inited", configure_templates)
     app.connect("doctree-resolved", style_reference)
-    app.connect("html-page-context", reference_sidebar, priority=800)
+    app.connect("html-page-context", documentation_sidebar, priority=800)
     return {"parallel_read_safe": True, "parallel_write_safe": True}

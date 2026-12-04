@@ -1,0 +1,36 @@
+{% set include_hidden = theme_sidebar_includehidden | tobool %}
+{% set navigation = '' %}
+{% if not suppress_sidebar_toctree(includehidden=include_hidden) %}
+  {% set navigation = generate_toctree_html(
+    "sidebar", show_nav_level=theme_show_nav_level | int,
+    maxdepth=theme_navigation_depth | int, collapse=theme_collapse_navigation | tobool,
+    includehidden=include_hidden, titles_only=True) | string | trim %}
+{% endif %}
+{% set section_navigation = navigation %}
+{% if not navigation %}
+  {% set navigation = generate_toctree_html(
+    "sidebar", startdepth=0, show_nav_level=theme_show_nav_level | int,
+    maxdepth=theme_navigation_depth | int, collapse=theme_collapse_navigation | tobool,
+    includehidden=include_hidden, titles_only=True) %}
+{% endif %}
+<nav class="bd-docs-nav bd-links" aria-label="{{ _('API reference') if reference_sidebar else _('Section Navigation') }}">
+  <p class="bd-links__title">
+    {% if section_navigation and parents %}
+    <a href="{{ parents[0].link }}">{{ parents[0].title | safe }}</a>
+    {% elif section_navigation and title %}
+    <a href="{{ pathto(pagename) }}">{{ title | safe }}</a>
+    {% elif reference_sidebar %}
+    <a href="{{ pathto(pagename) }}">{{ _('API reference') }}</a>
+    {% else %}
+    <a href="{{ pathto(root_doc) }}">{{ _('Documentation') }}</a>
+    {% endif %}
+  </p>
+  <div class="bd-toc-item navbar-nav">{{ navigation | safe }}</div>
+  {% if reference_links %}
+  <ul class="nav flex-column compact-api-links">
+    {% for target, label in reference_links %}
+    <li class="nav-item"><a class="nav-link" href="#{{ target | e }}">{{ label | e }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</nav>
