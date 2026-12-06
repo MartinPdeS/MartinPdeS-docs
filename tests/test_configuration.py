@@ -21,9 +21,9 @@ def test_configuration_has_project_overrides():
     assert config["html_static_path"][0] == "_static"
     assert config["html_static_path"][1].endswith("martinpdes_docs/static")
     assert config["templates_path"] == ["_templates"]
-    assert config["html_css_files"] == ["default.css", "martinpdes_layout.css"]
+    assert config["html_css_files"] == ["default.css", "martinpdes_layout.css", "martinpdes_brand.css"]
     assert config["html_context"]["doc_path"] == "docs/source"
-    assert config["html_context"]["default_mode"] == "dark"
+    assert config["html_context"]["default_mode"] == "auto"
     assert config["epub_exclude_files"] == ["search.html"]
     assert config["autodoc_default_options"] == {
         "members": True,
@@ -67,6 +67,39 @@ def test_configuration_has_project_overrides():
     assert raster["sphinx_gallery_conf"]["default_thumb_file"].endswith("images/logo.png")
     assert "github_url" not in config["html_theme_options"]
     assert config["html_context"]["github_repo"] == "Example"
+
+
+def test_personal_branding_defaults_and_overrides():
+    """Scope the branding to the author and repository family by default."""
+    branded = configure(project="Demo", package="demo", version="1", repository="martinpdes/Demo")
+    assert branded["html_context"]["martinpdes_brand"] == {
+        "name": "Martin Poinsinet de Sivry-Houle",
+        "url": "https://github.com/MartinPdeS?tab=repositories",
+    }
+    for settings in (
+        {"personal_branding": False},
+        {"author": "Other Author"},
+        {"repository": "AnotherOwner/Demo"},
+    ):
+        unbranded = configure(project="Demo", package="demo", version="1", **settings)
+        assert "martinpdes_brand" not in unbranded["html_context"]
+        assert "martinpdes_brand.css" not in unbranded["html_css_files"]
+        assert unbranded["html_context"]["default_mode"] == "dark"
+
+    custom = configure(
+        project="Demo",
+        package="demo",
+        version="1",
+        author="Other Author",
+        personal_branding=True,
+        brand_url="https://example.com/projects/",
+        html_context={"default_mode": "dark"},
+    )
+    assert custom["html_context"]["martinpdes_brand"] == {
+        "name": "Other Author",
+        "url": "https://example.com/projects/",
+    }
+    assert custom["html_context"]["default_mode"] == "dark"
 
 
 def test_custom_extensions_and_theme_options_are_preserved():

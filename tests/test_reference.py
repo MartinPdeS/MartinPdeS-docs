@@ -34,6 +34,10 @@ def test_compact_reference_html(tmp_path):
     assert api.select_one('.bd-docs-nav[aria-label="API reference"] .bd-links__title a')
 
     homepage = BeautifulSoup((output / "index.html").read_bytes(), "html.parser")
+    assert homepage.body["data-mpd-layout"] == "home"
+    assert homepage.select_one(".mpd-masthead .mpd-byline").get_text(strip=True) == "Martin Poinsinet de Sivry-Houle"
+    assert homepage.select_one(".mpd-projects-link")["href"] == "https://github.com/MartinPdeS?tab=repositories"
+    assert api.body["data-mpd-layout"] == "docs"
     assert homepage.select_one('.bd-docs-nav .bd-sidenav a[href="guide.html"]')
 
     guide = BeautifulSoup((output / "walkthrough.html").read_bytes(), "html.parser")

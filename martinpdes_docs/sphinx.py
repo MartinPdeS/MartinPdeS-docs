@@ -14,6 +14,10 @@ from pathlib import Path
 import warnings
 
 
+_DEFAULT_AUTHOR = "Martin Poinsinet de Sivry-Houle"
+_PERSONAL_PROJECTS_URL = "https://github.com/MartinPdeS?tab=repositories"
+
+
 def _deep_merge(base: dict, override: Mapping) -> dict:
     """Merge nested mappings without mutating either input mapping."""
     merged = dict(base)
@@ -116,7 +120,7 @@ def configure(
     *,
     project: str,
     package: str,
-    author: str = "Martin Poinsinet de Sivry-Houle",
+    author: str = _DEFAULT_AUTHOR,
     logo: str = "_static/logo.svg",
     favicon: str = "_static/favicon.svg",
     repository: str | None = None,
@@ -125,6 +129,8 @@ def configure(
     html_theme_options: dict | None = None,
     logo_text: str | None = None,
     logo_alt_text: str | None = None,
+    personal_branding: bool | None = None,
+    brand_url: str | None = None,
     html_context: Mapping[str, object] | None = None,
     html_css_files: Sequence[str] | None = None,
     autodoc_default_options: Mapping[str, object] | None = None,
@@ -151,6 +157,15 @@ def configure(
     import a built wheel instead of the source checkout. Set ``version="auto"``
     to read ``__version__`` from the importable package's ``_version.py`` and
     use it for both Sphinx version fields and the version switcher.
+
+    Parameters
+    ----------
+    personal_branding : bool or None, optional
+        Enable the personal masthead and shared visual identity. The default
+        enables them for the default author and the MartinPdeS repository family.
+    brand_url : str or None, optional
+        Projects link in the personal masthead. The default author's link
+        points to their GitHub repositories.
     """
     if profile not in {"default", "scientific-gallery", "minimal"}:
         raise ValueError("profile must be one of 'default', 'scientific-gallery', or 'minimal'.")
@@ -182,8 +197,8 @@ def configure(
     }
     if logo_alt_text is not None:
         options["logo"]["alt_text"] = logo_alt_text
+    owner, repo = _parse_repository(repository) if repository else (None, None)
     if repository:
-        owner, repo = _parse_repository(repository)
         options["icon_links"] = [
             {
                 "name": "GitHub",
@@ -206,12 +221,18 @@ def configure(
             "version_match": resolved_version,
         }
 
+    default_personal_brand = author == _DEFAULT_AUTHOR and (owner is None or owner.casefold() == "martinpdes")
+    branded = default_personal_brand if personal_branding is None else personal_branding
     context = {
         "doc_path": "docs/source",
-        "default_mode": "dark",
+        "default_mode": "auto" if branded else "dark",
     }
+    if branded:
+        context["martinpdes_brand"] = {
+            "name": author,
+            "url": brand_url or (_PERSONAL_PROJECTS_URL if author == _DEFAULT_AUTHOR else None),
+        }
     if repository:
-        owner, repo = _parse_repository(repository)
         ref_name = os.getenv("GITHUB_REF_NAME", "master")
         context.update(
             {
@@ -280,6 +301,8 @@ def configure(
             gallery.update(sphinx_gallery_conf)
 
     css_files = ["default.css", "martinpdes_layout.css"]
+    if branded:
+        css_files.append("martinpdes_brand.css")
     css_files.extend(html_css_files or ())
     autodoc_options = {
         "members": True,

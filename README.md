@@ -95,6 +95,19 @@ Use `include_gallery=False` for documentation sites without executable
 examples. The default theme, context, CSS, and extension set then remain
 centralized in this package.
 
+### Personal branding
+
+Documentation for the MartinPdeS project family uses a shared masthead with
+Martin's name and a link to his public projects. The layout pairs warm
+neutrals and terracotta accents with a reading column, responsive navigation,
+and a separate dark palette. The operating system sets the initial theme, and
+readers can override it with the theme switcher.
+
+Pass `brand_url="https://example.com/projects/"` to change the masthead link,
+or `personal_branding=False` to use the standard shared layout. Branding is
+off by default for other repository owners or authors. Project logos and
+theme overrides still come from the project's `conf.py`.
+
 ### Left navigation
 
 The left sidebar uses a tinted surface and highlights the active page and its

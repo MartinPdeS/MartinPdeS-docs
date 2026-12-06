@@ -1,0 +1,31 @@
+{% extends "!layout.html" %}
+
+{% block body_tag %}
+  {% if martinpdes_brand %}
+    {% set logo_images = theme_logo.get("image_relative", {}) %}
+    <body data-default-mode="{{ default_mode | e }}"
+          data-mpd-layout="{{ 'home' if pagename == root_doc else 'docs' }}"
+          {% if logo_images.get("light") and logo_images.get("light") == logo_images.get("dark") %}data-mpd-single-logo{% endif %}>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
+{% block header %}
+  {{ super() }}
+  {% if martinpdes_brand %}
+    <div class="mpd-masthead d-print-none">
+      <div class="mpd-masthead-inner bd-page-width">
+        <span class="mpd-byline">
+          <span class="mpd-mark" aria-hidden="true"></span>
+          <span>{{ martinpdes_brand.name | e }}</span>
+        </span>
+        {% if martinpdes_brand.url %}
+          <a class="mpd-projects-link" href="{{ martinpdes_brand.url | e }}">
+            {{ _("Projects") }} <span aria-hidden="true">↗</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
