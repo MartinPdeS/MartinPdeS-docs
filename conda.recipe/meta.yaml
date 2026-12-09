@@ -39,7 +39,7 @@ test:
   imports:
     - martinpdes_docs
   requires:
-    - martinpdes::martinpdes-maintenance-testing 0.2.4
+    - martinpdes::martinpdes-maintenance-testing
   commands:
     - python -c "from martinpdes_docs import configure"
 
