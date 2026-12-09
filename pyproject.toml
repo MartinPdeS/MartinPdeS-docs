@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "MartinPdeS-docs"
 version = "0.9.0"
 description = "Shared Sphinx configuration for MartinPdeS scientific Python packages."
-readme = "README.md"
+readme = "README.rst"
 requires-python = ">=3.10"
 dependencies = ["sphinx>=7", "pydata-sphinx-theme>=0.15", "sphinx-design>=0.6", "sphinx-gallery>=0.16", "numpydoc>=1.8,<2"]
 
