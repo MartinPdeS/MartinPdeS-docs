@@ -1,0 +1,17 @@
+{% extends "!page.html" %}
+
+{% block body %}
+  {% if show_homepage_logo %}
+    {% set images = theme_logo.image_relative %}
+    {% set alt = theme_logo.get("alt_text", project) %}
+    <div class="mpd-homepage-logo">
+      {% if images.light == images.dark %}
+        <img src="{{ images.light | e }}" alt="{{ alt | e }}">
+      {% else %}
+        <img class="only-light" src="{{ images.light | e }}" alt="{{ alt | e }}">
+        <img class="only-dark" src="{{ images.dark | e }}" alt="{{ alt | e }}">
+      {% endif %}
+    </div>
+  {% endif %}
+  {{ super() }}
+{% endblock %}

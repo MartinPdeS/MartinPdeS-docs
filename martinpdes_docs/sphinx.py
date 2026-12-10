@@ -160,6 +160,10 @@ def configure(
 
     Parameters
     ----------
+    logo : str, optional
+        Project logo used in the navbar and the HTML homepage body. A configured
+        theme logo for dark mode is also used on the homepage. An existing image
+        of the logo in the homepage source takes precedence.
     personal_branding : bool or None, optional
         Enable the personal masthead and shared visual identity. The default
         enables them for the default author and the MartinPdeS repository family.

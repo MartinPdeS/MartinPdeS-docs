@@ -73,7 +73,7 @@ sections:
 
     Documentation for the MartinPdeS project family uses a shared masthead with Martin's name and a link to his public projects. The layout pairs warm neutrals and terracotta accents with a reading column, responsive navigation, and a separate dark palette. The operating system sets the initial theme, and readers can override it with the theme switcher.
 
-    Pass ``brand_url="https://example.com/projects/"`` to change the masthead link, or ``personal_branding=False`` to use the standard shared layout. Branding is off by default for other repository owners or authors. Project logos and theme overrides still come from the project's ``conf.py``.
+    Pass ``brand_url="https://example.com/projects/"`` to change the masthead link, or ``personal_branding=False`` to use the standard shared layout. Branding is off by default for other repository owners or authors. Project logos and theme overrides still come from the project's ``conf.py``. The HTML homepage displays the configured logo above its content, centered at up to 520 pixels wide. Set ``html_theme_options={"logo": {"image_dark": "..."}}`` for a dark-mode variant. A homepage that already embeds its logo keeps its authored layout.
 
     Left navigation
     ~~~~~~~~~~~~~~~

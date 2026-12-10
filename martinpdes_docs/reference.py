@@ -69,6 +69,28 @@ def style_reference(app, doctree, docname):
         compact_parameters(field=field)
 
 
+def homepage_logo(app, pagename, templatename, context, doctree):
+    """Show the theme logo on the root page unless its source already embeds it."""
+    if pagename != app.config.root_doc or doctree is None:
+        return
+
+    logo = context.get("theme_logo", {})
+    if not logo.get("image_relative", {}).get("light"):
+        return
+
+    # Sphinx records local image candidates relative to the source directory.
+    configured = {app.config.html_logo, logo.get("image_light"), logo.get("image_dark")}
+    paths = {(Path(app.confdir) / name).resolve() for name in configured if name and "://" not in str(name)}
+    for image in doctree.findall(nodes.image):
+        for uri in image.get("candidates", {}).values():
+            if uri in configured:
+                return
+            if "://" not in uri and not uri.startswith("data:") and (Path(app.srcdir) / uri).resolve() in paths:
+                return
+
+    context["show_homepage_logo"] = True
+
+
 def documentation_sidebar(app, pagename, templatename, context, doctree):
     """Use shared section navigation and add object links on API pages."""
     sidebars = context.get("sidebars") or []
@@ -101,5 +123,6 @@ def setup(app):
     """Register the reference layout for serial and parallel HTML builders."""
     app.connect("config-inited", configure_templates)
     app.connect("doctree-resolved", style_reference)
+    app.connect("html-page-context", homepage_logo, priority=800)
     app.connect("html-page-context", documentation_sidebar, priority=800)
     return {"parallel_read_safe": True, "parallel_write_safe": True}
