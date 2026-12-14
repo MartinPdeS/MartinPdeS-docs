@@ -25,7 +25,8 @@ def test_profiles_and_gallery_options(tmp_path: Path) -> None:
         configure(**settings, gallery={"card_width": "invalid"})
 
 
-def test_catalog_build(tmp_path: Path) -> None:
+@pytest.mark.parametrize("controls", [False, True])
+def test_catalog_build(tmp_path: Path, *, controls: bool) -> None:
     """Render a non-scientific project with a manual entry and a generated example."""
     source = tmp_path / "source"
     output = tmp_path / "html"
@@ -37,12 +38,16 @@ def test_catalog_build(tmp_path: Path) -> None:
         "globals().update(configure(project='Records', package='records', version='1', "
         "include_gallery=False, personal_branding=False, "
         "homepage={'description':'Load & query', 'featured':['recipes/read']}, "
-        "gallery={'index':'recipes/index', 'examples':{'recipes/export':{'difficulty':'Easy','tags':['csv']}}}))\n"
+        "gallery={'index':'recipes/index', " + ("'search':True, 'filters':True, " if controls else "") + "'examples':{'recipes/export':{'difficulty':'Easy','tags':['csv']}}}))\n"
         "html_logo = html_favicon = None\n"
     )
     (source / "index.rst").write_text("Records\n=======\n\n.. toctree::\n\n   recipes/index\n   api\n")
     (source / "api.rst").write_text("API\n===\n\n.. py:function:: records.load()\n")
-    (folder / "index.rst").write_text("Recipes\n=======\n\n.. toctree::\n\n   read\n   export\n")
+    (folder / "index.rst").write_text("Recipes\n=======\n\n.. toctree::\n\n   start/index\n   read\n   export\n")
+    (folder / "start").mkdir()
+    (folder / "start/index.rst").write_text("First steps\n===========\n\n.. toctree::\n\n   setup\n")
+    (folder / "start/setup.rst").write_text("Set up\n======\n")
+    (folder / "start/setup.py").touch()
     (folder / "export.rst").write_text("Write CSV\n=========\n")
     (folder / "read.rst").write_text("Read records\n============\n")
     (folder / "read.py").touch()
@@ -53,8 +58,17 @@ def test_catalog_build(tmp_path: Path) -> None:
     assert home.select_one(".mpd-intro p").text == "Load & query"
     assert home.select_one(".mpd-card")["href"] == "recipes/read.html"
     listing = BeautifulSoup((output / "recipes/index.html").read_bytes(), "html.parser")
-    assert [card["href"] for card in listing.select(".mpd-card")] == ["export.html", "read.html"]
-    assert listing.select_one("select[name=difficulty] option:last-child").text == "Easy"
+    links = [card["href"] for card in listing.select(".mpd-card")]
+    if controls:
+        assert links == ["export.html", "read.html", "start/setup.html"]
+        assert listing.select_one("select[name=difficulty] option:last-child").text == "Easy"
+        assert listing.select_one(".mpd-tools input")
+    else:
+        assert links == ["start/setup.html", "export.html", "read.html"]
+        assert [title.text for title in listing.select(".mpd-topic h2")] == ["First steps", "Recipes"]
+        assert not listing.select(".mpd-tools, .mpd-empty, .mpd-caption small")
+        assert listing.select_one(".mpd-caption span").text == "Easy"
+    assert not home.select(".mpd-tools, .mpd-topic")
     api = BeautifulSoup((output / "api.html").read_bytes(), "html.parser")
     assert api.select_one(".mpd-used-by a")["href"] == "recipes/read.html"
     assert (output / "_static/martinpdes_ui.js").is_file()

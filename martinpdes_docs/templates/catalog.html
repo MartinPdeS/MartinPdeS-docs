@@ -26,10 +26,10 @@
     <h2>{{ _("Featured examples") }}</h2>
     {% if options.get("index") %}<a href="{{ pathto(options.index) | e }}">{{ _("All examples") }} <span aria-hidden="true">→</span></a>{% endif %}
   </div>
-  {% else %}
+  {% elif not mpd_grouped %}
   <div class="mpd-tools" hidden>
-    {% if options.get("search", True) %}<label><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" aria-label="{{ _('Search examples') }}" placeholder="{{ _('Search examples…') }}"></label>{% endif %}
-    {% if options.get("filters", True) %}
+    {% if options.get("search", False) %}<label><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" aria-label="{{ _('Search examples') }}" placeholder="{{ _('Search examples…') }}"></label>{% endif %}
+    {% if options.get("filters", False) %}
     {% for key, label, entries in [('section', _('All topics'), mpd_sections), ('difficulty', _('All levels'), mpd_levels)] %}
     {% if entries %}<select name="{{ key }}" aria-label="{{ label }}"><option value="">{{ label }}</option>{% for entry in entries %}<option>{{ entry | e }}</option>{% endfor %}</select>{% endif %}
     {% endfor %}
@@ -37,14 +37,23 @@
     <output aria-live="polite"></output>
   </div>
   {% endif %}
+  {% for group in (mpd_groups if mpd_grouped else [{"cards": mpd_cards}]) %}
+  {% if mpd_grouped and group.title %}
+  <section class="mpd-topic">
+    <div class="mpd-section-title"><h2>{{ group.title | e }}</h2></div>
+  {% endif %}
   <div class="mpd-cards">
-    {% for card in mpd_cards %}
+    {% for card in group.cards %}
     <a class="mpd-card" href="{{ pathto(card.doc) | e }}" data-section="{{ card.section | e }}" data-difficulty="{{ card.difficulty | e }}" data-tags="{{ card.doc | e }} {{ card.tags | join(' ') | e }}">
       {% if card.image %}<img src="{{ pathto(card.image, 1) | e }}" loading="lazy" alt="">{% endif %}
-      <div class="mpd-caption"><small>{{ card.section | e }}</small><strong>{{ card.title | e }}</strong>{% if card.difficulty %}<span>{{ card.difficulty | e }}</span>{% endif %}</div>
+      <div class="mpd-caption">{% if not mpd_grouped %}<small>{{ card.section | e }}</small>{% endif %}<strong>{{ card.title | e }}</strong>{% if card.difficulty %}<span>{{ card.difficulty | e }}</span>{% endif %}</div>
     </a>
     {% endfor %}
   </div>
+  {% if mpd_grouped and group.title %}</section>{% endif %}
+  {% endfor %}
+  {% if not mpd_landing and not mpd_grouped %}
   <p hidden class="mpd-empty">{{ _('No examples match.') }} <button type="button">{{ _('Clear filters') }}</button></p>
+  {% endif %}
 </section>
 {% endif %}

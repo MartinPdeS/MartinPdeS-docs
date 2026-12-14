@@ -204,24 +204,37 @@ def catalog_context(app, pagename, templatename, context, doctree):
         names = list(dict.fromkeys([*examples, *names]))
 
     cards = []
+    groups = {}
+    section_order = {doc: position for position, doc in enumerate(app.env.toctree_includes.get(index, ()))}
     for name in names:
         if name not in titles:
             raise ValueError(f"Unknown example document {name!r} in the documentation configuration.")
         doc = PurePosixPath(name)
         metadata = examples.get(name, {})
-        section = titles.get(str(doc.parent / "index"))
+        section_doc = str(doc.parent / "index")
+        section = titles.get(section_doc)
         thumbnail = metadata.get("image")
         if not thumbnail:
             prefix = str(doc.parent / "images" / "thumb" / f"sphx_glr_{doc.name}_thumb.")
             thumbnail = next(("_images/" + target for path, (_, target) in app.env.images.items() if path.startswith(prefix)), None)
-        cards.append({
+        card = {
             "doc": name,
             "title": metadata.get("title", titles[name].astext()),
             "section": metadata.get("section", section.astext() if section is not None else doc.parent.name.replace("_", " ").title()),
             "image": thumbnail,
             "tags": metadata.get("tags", ()),
             "difficulty": metadata.get("difficulty", ""),
-        })
+        }
+        cards.append(card)
+        label = card["section"]
+        group = groups.setdefault(label, {"title": label, "cards": [], "order": len(section_order)})
+        group["cards"].append(card)
+        if section_doc in section_order:
+            group["order"] = min(group["order"], section_order[section_doc])
+
+    # The index toctree orders sections independently of featured card priority.
+    context["mpd_grouped"] = not (home or options.get("search") or options.get("filters"))
+    context["mpd_groups"] = sorted(groups.values(), key=lambda group: group["order"])
     context["mpd_cards"] = cards
     context["mpd_sections"] = sorted({card["section"] for card in cards})
     context["mpd_levels"] = sorted({card["difficulty"] for card in cards if card["difficulty"]})

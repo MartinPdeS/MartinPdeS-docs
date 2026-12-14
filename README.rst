@@ -83,7 +83,7 @@ The shared configuration also owns the common dark-mode context, CSS files, auto
 
 Use ``include_gallery=False`` for documentation sites without executable examples. The default theme, context, CSS, and extension set then remain centralized in this package.
 
-Landing pages and searchable examples
+Landing pages and example sections
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Opt in with Sphinx document names relative to the source directory, without
@@ -123,8 +123,10 @@ Sphinx-Gallery thumbnails and links API objects to examples when generated
 object metadata is available. The optional ``examples`` mapping lists
 priority entries first and accepts hand-written pages, ``title``, ``section``,
 ``image``, ``tags`` and ``difficulty``. Card widths are in pixels (160–480),
-with one to eight columns. Use ``search=False`` or ``filters=False`` in the
-gallery mapping to disable controls. Links remain usable without JavaScript.
+with one to eight columns. The gallery groups cards by section in the
+order of the index toctree. Featured examples keep their homepage order.
+To opt into a flat list, set ``search=True`` or ``filters=True`` in the gallery
+mapping. Each option enables its own control.
 
 Set ``image`` and ``image_alt`` in ``homepage`` for an illustration.
 Images use output-relative paths such as ``_static/overview.svg``. Pass

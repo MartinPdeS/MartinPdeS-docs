@@ -167,7 +167,7 @@ def configure(
     homepage : mapping, optional
         Landing page description, actions, illustration and featured document names.
     gallery : mapping, optional
-        Searchable catalog settings including index, examples and fixed grid dimensions.
+        Sectioned gallery settings including index, examples and fixed grid dimensions.
     figures : sequence of str, optional
         Requested gallery scrapers, e.g. ("matplotlib", "plotly", "pyvista").
     projects : mapping, optional
