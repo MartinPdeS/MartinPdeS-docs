@@ -11,16 +11,21 @@
   {% endif %}
 {% endblock %}
 
-{% block header %}
-  {{ super() }}
-  {% if martinpdes_brand %}
+{% set mpd_state = namespace(rendered=false) %}
+{% macro masthead() %}
+  {% if martinpdes_brand and not mpd_state.rendered %}
+    {% set mpd_state.rendered = true %}
     <div class="mpd-masthead d-print-none">
       <div class="mpd-masthead-inner bd-page-width">
         <span class="mpd-byline">
           <span class="mpd-mark" aria-hidden="true"></span>
           <span>{{ martinpdes_brand.name | e }}</span>
         </span>
-        {% if martinpdes_brand.url %}
+        {% if mpd_projects %}
+          <details class="mpd-projects"><summary>{{ _("Projects") }}</summary><nav>
+            {% for name, url in mpd_projects.items() %}<a href="{{ url | e }}">{{ name | e }}</a>{% endfor %}
+          </nav></details>
+        {% elif martinpdes_brand.url %}
           <a class="mpd-projects-link" href="{{ martinpdes_brand.url | e }}">
             {{ _("Projects") }} <span aria-hidden="true">↗</span>
           </a>
@@ -28,4 +33,6 @@
       </div>
     </div>
   {% endif %}
-{% endblock %}
+{% endmacro %}
+{% block docs_navbar %}{{ super() }}{{ masthead() }}{% endblock %}
+{% block header %}{{ super() }}{{ masthead() }}{% endblock %}

@@ -1,0 +1,50 @@
+{% set options = mpd_gallery | default({}) %}
+{% set columns = options.get("max_columns", 4) %}
+{% set width = options.get("card_width", 200) %}
+{% if mpd_landing %}
+<section class="mpd-hero">
+  <div class="mpd-intro">
+    <div class="mpd-kicker">{{ mpd_home.get("eyebrow", _("Documentation")) | e }}{% if version %}<span>{{ version | e }}</span>{% endif %}</div>
+    <h1>{{ mpd_home.get("title", project) | e }}</h1>
+    <p>{{ mpd_home.get("description", "") | e }}</p>
+    <div class="mpd-actions">
+      {% for label, doc in mpd_home.get("links", {}).items() %}
+      <a href="{{ pathto(doc) | e }}">{{ label | e }}{% if loop.first %} <span aria-hidden="true">→</span>{% endif %}</a>
+      {% endfor %}
+    </div>
+    {% if mpd_home.get("install") %}
+    <div class="mpd-command"><code>{{ mpd_home.install | e }}</code></div>
+    {% endif %}
+  </div>
+  {% if mpd_home.get("image") %}<img class="mpd-art" src="{{ pathto(mpd_home.image, 1) | e }}" alt="{{ mpd_home.get('image_alt', '') | e }}">{% endif %}
+</section>
+{% endif %}
+{% if mpd_cards %}
+<section class="mpd-explorer" style="--mpd-card:{{ width }}px;--mpd-row:calc({{ columns * width }}px + {{ columns - 1 }} * var(--mpd-gap))">
+  {% if mpd_landing %}
+  <div class="mpd-section-title">
+    <h2>{{ _("Featured examples") }}</h2>
+    {% if options.get("index") %}<a href="{{ pathto(options.index) | e }}">{{ _("All examples") }} <span aria-hidden="true">→</span></a>{% endif %}
+  </div>
+  {% else %}
+  <div class="mpd-tools" hidden>
+    {% if options.get("search", True) %}<label><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" aria-label="{{ _('Search examples') }}" placeholder="{{ _('Search examples…') }}"></label>{% endif %}
+    {% if options.get("filters", True) %}
+    {% for key, label, entries in [('section', _('All topics'), mpd_sections), ('difficulty', _('All levels'), mpd_levels)] %}
+    {% if entries %}<select name="{{ key }}" aria-label="{{ label }}"><option value="">{{ label }}</option>{% for entry in entries %}<option>{{ entry | e }}</option>{% endfor %}</select>{% endif %}
+    {% endfor %}
+    {% endif %}
+    <output aria-live="polite"></output>
+  </div>
+  {% endif %}
+  <div class="mpd-cards">
+    {% for card in mpd_cards %}
+    <a class="mpd-card" href="{{ pathto(card.doc) | e }}" data-section="{{ card.section | e }}" data-difficulty="{{ card.difficulty | e }}" data-tags="{{ card.doc | e }} {{ card.tags | join(' ') | e }}">
+      {% if card.image %}<img src="{{ pathto(card.image, 1) | e }}" loading="lazy" alt="">{% endif %}
+      <div class="mpd-caption"><small>{{ card.section | e }}</small><strong>{{ card.title | e }}</strong>{% if card.difficulty %}<span>{{ card.difficulty | e }}</span>{% endif %}</div>
+    </a>
+    {% endfor %}
+  </div>
+  <p hidden class="mpd-empty">{{ _('No examples match.') }} <button type="button">{{ _('Clear filters') }}</button></p>
+</section>
+{% endif %}

@@ -13,5 +13,7 @@
       {% endif %}
     </div>
   {% endif %}
+  {% if mpd_landing %}{% include "catalog.html" %}{% endif %}
   {{ super() }}
+  {% if mpd_catalog %}{% include "catalog.html" %}{% endif %}
 {% endblock %}

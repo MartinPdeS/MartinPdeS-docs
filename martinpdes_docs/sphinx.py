@@ -143,6 +143,10 @@ def configure(
     version: str | None = None,
     docs_root: str | Path | None = None,
     profile: str = "default",
+    homepage: Mapping[str, object] | None = None,
+    gallery: Mapping[str, object] | None = None,
+    figures: Sequence[str] | None = None,
+    projects: Mapping[str, str] | None = None,
     source_suffix: str = ".rst",
     master_doc: str = "index",
 ) -> dict:
@@ -160,6 +164,14 @@ def configure(
 
     Parameters
     ----------
+    homepage : mapping, optional
+        Landing page description, actions, illustration and featured document names.
+    gallery : mapping, optional
+        Searchable catalog settings including index, examples and fixed grid dimensions.
+    figures : sequence of str, optional
+        Requested gallery scrapers, e.g. ("matplotlib", "plotly", "pyvista").
+    projects : mapping, optional
+        Project names and URLs for the project navigation menu.
     logo : str, optional
         Project logo used in the navbar and the HTML homepage body. A configured
         theme logo for dark mode is also used on the homepage. An existing image
@@ -171,8 +183,10 @@ def configure(
         Projects link in the personal masthead. The default author's link
         points to their GitHub repositories.
     """
-    if profile not in {"default", "scientific-gallery", "minimal"}:
-        raise ValueError("profile must be one of 'default', 'scientific-gallery', or 'minimal'.")
+    if profile not in {"default", "scientific-gallery", "minimal", "api-first", "tutorial-first"}:
+        raise ValueError("Unknown profile. Use default, scientific-gallery, minimal, api-first or tutorial-first.")
+    if isinstance(figures, str):
+        raise TypeError("Pass figures as a sequence of scraper names.")
     if profile == "minimal":
         include_gallery = False
 
@@ -245,6 +259,23 @@ def configure(
                 "github_version": ref_name,
             }
         )
+    catalog = dict(gallery or {})
+    if homepage:
+        context["mpd_home"] = dict(homepage)
+    if catalog:
+        for key, low, high in (("card_width", 160, 480), ("max_columns", 1, 8)):
+            if key in catalog and (type(catalog[key]) is not int or not low <= catalog[key] <= high):
+                raise ValueError(f"{key} must be an integer between {low} and {high}.")
+        context["mpd_gallery"] = catalog
+    if projects:
+        if not all(url.startswith(("https://", "http://")) for url in projects.values()):
+            raise ValueError("projects requires absolute HTTP or HTTPS links.")
+        context["mpd_projects"] = dict(projects)
+    if profile == "tutorial-first":
+        options["show_prev_next"] = True
+    if profile == "api-first":
+        options.setdefault("navigation_depth", 4)
+        options.setdefault("collapse_navigation", False)
     if html_context:
         context.update(html_context)
     if html_theme_options:
@@ -269,7 +300,15 @@ def configure(
     else:
         configured_extensions = list(extensions)
 
-    gallery = {
+    if profile == "scientific-gallery" and include_gallery and gallery_sections is None and resolved_docs_root:
+        example_root = resolved_docs_root.parent / "examples"
+        if example_root.is_dir() and not any(example_root.glob("*.py")):
+            gallery_sections = sorted(
+                folder.name for folder in example_root.iterdir()
+                if folder.is_dir() and any((folder / header).is_file() for header in ("GALLERY_HEADER.rst", "README.rst"))
+            )
+
+    gallery_config = {
         "examples_dirs": "../examples/",
         "gallery_dirs": "gallery/",
         "image_scrapers": ("matplotlib",),
@@ -291,20 +330,26 @@ def configure(
         "nested_sections": True,
     }
     if not include_gallery:
-        gallery = None
+        gallery_config = None
     elif gallery_sections:
         sections = list(gallery_sections)
-        gallery["examples_dirs"] = [f"../examples/{section}" for section in sections]
-        gallery["gallery_dirs"] = [f"gallery/{section}" for section in sections]
-    if gallery is not None:
+        gallery_config["examples_dirs"] = [f"../examples/{section}" for section in sections]
+        gallery_config["gallery_dirs"] = [f"gallery/{section}" for section in sections]
+    if gallery_config is not None:
+        if figures is not None:
+            gallery_config["image_scrapers"] = tuple(
+                "martinpdes_docs.figures.plotly_scraper" if name == "plotly" else name for name in figures
+            )
         if gallery_default_thumb is not None:
-            gallery["default_thumb_file"] = _resolve_doc_asset(gallery_default_thumb, resolved_docs_root)
+            gallery_config["default_thumb_file"] = _resolve_doc_asset(gallery_default_thumb, resolved_docs_root)
         if gallery_options:
-            gallery.update(gallery_options)
+            gallery_config.update(gallery_options)
         if sphinx_gallery_conf:
-            gallery.update(sphinx_gallery_conf)
+            gallery_config.update(sphinx_gallery_conf)
 
-    css_files = ["default.css", "martinpdes_layout.css"]
+    css_files = ["martinpdes_layout.css"]
+    if resolved_docs_root is None or (resolved_docs_root / "_static" / "default.css").is_file():
+        css_files.insert(0, "default.css")
     if branded:
         css_files.append("martinpdes_brand.css")
     css_files.extend(html_css_files or ())
@@ -335,6 +380,7 @@ def configure(
         "html_static_path": ["_static", str(Path(__file__).parent / "static")],
         "templates_path": ["_templates"],
         "html_css_files": css_files,
+        "html_js_files": ["martinpdes_ui.js"],
         "html_show_sourcelink": False,
         "autodoc_typehints": "description",
         "autodoc_default_options": autodoc_options,
@@ -361,6 +407,6 @@ def configure(
         "epub_exclude_files": ["search.html"],
         "_martinpdes_package_root": str(Path(__file__).parent),
     }
-    if gallery is not None:
-        configuration["sphinx_gallery_conf"] = gallery
+    if gallery_config is not None:
+        configuration["sphinx_gallery_conf"] = gallery_config
     return configuration
