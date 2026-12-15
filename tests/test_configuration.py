@@ -33,7 +33,7 @@ def test_configuration_has_project_overrides():
         "show-inheritance": True,
     }
     assert config["sphinx_gallery_conf"]["image_scrapers"] == ("matplotlib",)
-    assert config["sphinx_gallery_conf"]["thumbnail_size"] == [600, 600]
+    assert config["sphinx_gallery_conf"]["thumbnail_size"] == [900, 486]
     assert config["sphinx_gallery_conf"]["show_signature"] is False
     assert config["sphinx_gallery_conf"]["default_thumb_file"] is None
     assert config["sphinx_gallery_conf"]["reset_modules_order"] == "after"

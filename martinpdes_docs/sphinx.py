@@ -315,7 +315,7 @@ def configure(
         "ignore_pattern": "/__",
         "filename_pattern": r".*\.py",
         "plot_gallery": True,
-        "thumbnail_size": [600, 600],
+        "thumbnail_size": [900, 486],
         "download_all_examples": False,
         "show_signature": False,
         "reset_modules_order": "after",
