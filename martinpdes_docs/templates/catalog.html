@@ -1,5 +1,5 @@
 {% set options = mpd_gallery | default({}) %}
-{% set columns = options.get("max_columns", 4) %}
+{% set columns = options.get("max_columns") %}
 {% set width = options.get("card_width", 200) %}
 {% if mpd_landing %}
 <section class="mpd-hero">
@@ -20,7 +20,7 @@
 </section>
 {% endif %}
 {% if mpd_cards %}
-<section class="mpd-explorer" style="--mpd-card:{{ width }}px;--mpd-row:calc({{ columns * width }}px + {{ columns - 1 }} * var(--mpd-gap))">
+<section class="mpd-explorer" style="--mpd-card:{{ width }}px{% if columns %};--mpd-row:calc({{ columns * width }}px + {{ columns - 1 }} * var(--mpd-gap)){% endif %}">
   {% if mpd_landing %}
   <div class="mpd-section-title">
     <h2>{{ _("Featured examples") }}</h2>

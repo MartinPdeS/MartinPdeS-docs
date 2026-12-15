@@ -38,7 +38,7 @@ def test_catalog_build(tmp_path: Path, *, controls: bool) -> None:
         "globals().update(configure(project='Records', package='records', version='1', "
         "include_gallery=False, personal_branding=False, "
         "homepage={'description':'Load & query', 'featured':['recipes/read']}, "
-        "gallery={'index':'recipes/index', " + ("'search':True, 'filters':True, " if controls else "") + "'examples':{'recipes/export':{'difficulty':'Easy','tags':['csv']}}}))\n"
+        "gallery={'index':'recipes/index', " + ("'search':True, 'filters':True, 'max_columns':3, " if controls else "") + "'examples':{'recipes/export':{'difficulty':'Easy','tags':['csv']}}}))\n"
         "html_logo = html_favicon = None\n"
     )
     (source / "index.rst").write_text("Records\n=======\n\n.. toctree::\n\n   recipes/index\n   api\n")
@@ -68,6 +68,10 @@ def test_catalog_build(tmp_path: Path, *, controls: bool) -> None:
         assert [title.text for title in listing.select(".mpd-topic h2")] == ["First steps", "Recipes"]
         assert not listing.select(".mpd-tools, .mpd-empty, .mpd-caption small")
         assert listing.select_one(".mpd-caption span").text == "Easy"
+    style = listing.select_one(".mpd-explorer")["style"]
+    assert ("--mpd-row:calc(600px + 2 * var(--mpd-gap))" in style) == controls
+    if not controls:
+        assert "--mpd-row" not in style
     assert not home.select(".mpd-tools, .mpd-topic")
     api = BeautifulSoup((output / "api.html").read_bytes(), "html.parser")
     assert api.select_one(".mpd-used-by a")["href"] == "recipes/read.html"
